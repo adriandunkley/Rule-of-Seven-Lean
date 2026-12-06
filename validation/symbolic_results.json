@@ -1,0 +1,122 @@
+[
+ {
+  "name": "sum_inv: sum 1/(1-w^m) = (N-1)/2, N = 2..24",
+  "pass": true,
+  "detail": "3.25e-39"
+ },
+ {
+  "name": "sumT: sum (w^m)^i/(1-w^m) = i-(N+1)/2",
+  "pass": true,
+  "detail": "3.24e-38"
+ },
+ {
+  "name": "sumC: Havelock's sum",
+  "pass": true,
+  "detail": "7.94e-38"
+ },
+ {
+  "name": "mode block squares to (4c^2 - P^2) Id",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "4 c_k^2 - (N-1)^2 = k(N-k)(k(N-k) - 2(N-1))",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "g(N,k) <= 0 for all k when N <= 7",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "g(N,k) < 0 for 0 < k < N when N <= 6",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "g(N, N//2) > 0 for 8 <= N <= 2000",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "g(N,k) = 0 with 0 < k < N only for (7,3), (7,4)",
+  "pass": true,
+  "detail": "[(7, 3), (7, 4)]"
+ },
+ {
+  "name": "heptagon block (k = 3) is nilpotent and non-zero",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "heptagon Jordan chain",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "1/(A+d) = 1/A - d/A^2 + d^2/(A^2 (A+d))",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "U'' = (1 + cos^2(theta/2)) / (8 sin^3(theta/2)) + cos(theta)",
+  "pass": true,
+  "detail": "0.e-171"
+ },
+ {
+  "name": "hring n 1 = sring n / 4 - n / 2, n = 3..60",
+  "pass": true,
+  "detail": "1.76e-38"
+ },
+ {
+  "name": "sum sin(pi k / n) = cot(pi / 2n)",
+  "pass": true,
+  "detail": "1.47e-39"
+ },
+ {
+  "name": "hring n l > 0 for 2 <= l <= n-2, n = 4..60",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "hring n (n - l) = hring n l",
+  "pass": true,
+  "detail": "4.88e-37"
+ },
+ {
+  "name": "hring 2 1 = -7/4",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "sring n <= 2n for n = 3..6",
+  "pass": true,
+  "detail": "['-3.11325', '-2.75736', '-2.06663', '-1.11325']"
+ },
+ {
+  "name": "sring n > 2n for n = 7..400",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "sring 7 - 14 = 0.0568...",
+  "pass": true,
+  "detail": "0.05683270017"
+ },
+ {
+  "name": "cos(pi/7) solves 8c^3 - 4c^2 - 4c + 1 = 0 and lies in (0.9009, 0.901)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "the bound used for n >= 8 exceeds 2n",
+  "pass": true,
+  "detail": "0.18592"
+ },
+ {
+  "name": "the rational bound used for n = 7 exceeds 14",
+  "pass": true,
+  "detail": "14.048307"
+ }
+]

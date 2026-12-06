@@ -1,0 +1,23 @@
+{
+  "Audit.lean": "50f3285caf792c394a49754d22834f35220ffa16004799271a5119f02e8c7a96",
+  "LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+  "Seven.lean": "4736e5f7a43ab70ea088c697518dcd65e6024f755ad82d70dd3ab84961fcdb7f",
+  "Seven/Polygon.lean": "a89d011fd8b600bca64a31c53b69487b842b005c33401af7ae4d5a47ae278b7c",
+  "Seven/Ring.lean": "902938ed5e83afae820ec0da2ef92b82cb7bec73ee17060dde8f86e77b4c60cb",
+  "Seven/Roots.lean": "96a5b403e695738daca7d34ab839f9bd3de8186ea4ba11a166fbf908327146d4",
+  "Seven/Rule.lean": "a2e5d7eed93af2200405a345373658a44e4f1fb7c0a24751aebb7b3590b46059",
+  "lake-manifest.json": "bdbcb9f91d7b6f2d02d714a09b37c78e3036a7540c405922842e5c3efa884d27",
+  "lakefile.toml": "a458396b5b7bc9d36e22f7a3ba7f3d5a28d4c158647d4f15cfa157151fe258f6",
+  "lean-toolchain": "dd887f346b2068798cec33dc94cd7c82c7c461a4e01f57dcc353f35f8a565c24",
+  "paper/figures/fig_alternating.pdf": "7003f339361570935b245efbbaa701c3d2f9a5b867297c3ce71c83d15c6605d7",
+  "paper/figures/fig_alternating.png": "5d679367272eb109102c2a1343169be32d40bb240bde1d598f54367f8e26449f",
+  "paper/figures/fig_ring.pdf": "16e050be8ed8a0ecc95c500cfd41955136e8853bc799e328499b2bc146e26261",
+  "paper/figures/fig_ring.png": "06f23b8c92228972b5c45f473c97afa247d78a53784ca5c6fa9f40ac67825c22",
+  "paper/figures/fig_vortex.pdf": "a7f353d93d00bda38b4233bf4dee80b7ff4be44a78bfb6de2d12c2fdfc48c183",
+  "paper/figures/fig_vortex.png": "57e798b9673719d8b556a850033d409f15ecf64a09edb93d3de7b796598d5f16",
+  "validation/numerical_check.py": "98826c8b1f9ee48589b24c3b0afe56b3d085b50baa28a8d0ed06d4f240062c50",
+  "validation/requirements.txt": "d5ebadbd53a011268066a9f468c7262bf0714bc910af3a828c64c92040694b03",
+  "validation/results.json": "ab35dd585f05c3f781b8addc5559b500d54c3035d411dca8ec11bc0866613b5a",
+  "validation/symbolic_check.py": "2401917ee4b9fedc17abd04ff941632c8e7d357b8b5e56caabe89fe2a1c8663e",
+  "validation/symbolic_results.json": "7926e5046379c5c69eb3e53934fda82cb80e9a2d5b1d3cfe6697445cc81f2d71"
+}

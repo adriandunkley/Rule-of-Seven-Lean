@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[section]{placeins}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\leanline}[1]{\par\smallskip\noindent{\raggedright\small\textit{Lean:} #1\par}\smallskip}
+
+\definecolor{leanbg}{rgb}{0.965,0.965,0.965}
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,lemma,def,structure,where,by,fun,noncomputable,abbrev,namespace,end,open,import},
+  morecomment=[l]{--},
+  sensitive=true
+}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  backgroundcolor=\color{leanbg},
+  frame=none,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  extendedchars=true,
+  literate=
+    {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {θ}{{$\theta$}}1 {π}{{$\pi$}}1 {ℓ}{{$\ell$}}1 {ξ}{{$\xi$}}1 {ζ}{{$\zeta$}}1 {σ}{{$\sigma$}}1
+    {μ}{{$\mu$}}1 {Γ}{{$\Gamma$}}1 {ℝ}{{$\mathbb{R}$}}1 {ℂ}{{$\mathbb{C}$}}1 {ℕ}{{$\mathbb{N}$}}1
+    {ℤ}{{$\mathbb{Z}$}}1 {→}{{$\to$}}2 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {∑}{{$\sum$}}1
+    {≤}{{$\le$}}1 {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1 {∈}{{$\in$}}1 {↔}{{$\leftrightarrow$}}2
+    {≠}{{$\ne$}}1 {²}{{$^2$}}1 {⁻}{{$^{-}$}}1 {¹}{{$^{1}$}}1
+}
+
+\title{The rule of seven: formal spectral criteria for Thomson's vortex polygon and Maxwell's satellite ring}
+
+\author{Adrian Dunkley\thanks{Climate Studies Group Mona, Department of Physics,
+The University of the West Indies, Mona, Jamaica.
+Email: \texttt{adrian.dunkley@mymona.uwi.edu}.
+ORCID: \href{https://orcid.org/0009-0007-6108-8068}{0009-0007-6108-8068}.}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two classical stability problems have a threshold at seven. For the planar polygon of
+$N\ge2$ equal nonzero-circulation point vortices, the linearized spectrum lies on the
+imaginary axis exactly when $N\le7$; the heptagon has defective zero modes, and $N\ge8$
+has exponentially growing modes. In the small-satellite-mass limit of a uniform ring
+around a dominant mass, the reduced Hessian is positive modulo rotation exactly when
+$n\ge7$ (Maxwell 1859, Moeckel 1994). We formalize the algebraic content of both in
+Lean~4 with Mathlib. For the vortices: the polygon solves the point-vortex equations for
+every $N\ge2$; the linearization about it has exactly the eigenvalues $\ell$ with
+$\ell^2=(\Gamma/4\pi R^2)^2\,k(N-k)\bigl(k(N-k)-2(N-1)\bigr)$, $0\le k<N$; these all lie on the
+imaginary axis if and only if $N\le7$; and the heptagon is the only polygon with an extra
+zero mode, where the linearized system has a nilpotent block and is not bounded modulo the ordinary
+symmetry modes. Nonlinear stability does not follow from this spectral result. For the satellites: the Hessian of Moeckel's reduced potential at the regular
+$n$-gon has eigenvalues given by explicit trigonometric sums, and apart from the rotation
+mode they are all positive if and only if $n\ge7$. The case $n=7$ passes with a margin of
+$0.057$ in $14.057$, which the proof obtains by bracketing $\cos(\pi/7)$ to four digits from
+its minimal cubic. The vortex linearization is derived analytically and tested numerically, while Moeckel's
+stability theorem is cited and its small-mass predictions are tested. The expression for
+$U''$ is checked symbolically rather than derived in Lean. Numerical tests for alternating
+masses suggest a limiting connection between Xu's $n\ge14$ result and the spectrum of
+the heavier half of the ring; that connection is not a formal theorem.
+The development has 1{,}612 lines and 78 theorems and uses only Lean's three standard
+axioms.
+\end{abstract}
+
+\noindent\textbf{Keywords:} point vortices; Thomson's polygon; Saturn's rings; relative
+equilibria; roots of unity; formal verification; Lean~4.
+
+\noindent\textbf{MSC 2020:} 76B47, 70F10, 70H14, 68V20.
+
+\section{Introduction}
+
+In 1878 Alfred Mayer floated magnetized needles in a bowl of water beneath a large magnet and
+watched them settle into polygons~\cite{mayer1878}. Kelvin took the needles as a model for
+columnar vortices and asked which rings of equal vortices rotate
+stably~\cite{kelvin1878}. J.~J.~Thomson answered for small rings in his Adams Prize essay of
+1883~\cite{thomson1883}, and Havelock settled the linear problem in 1931~\cite{havelock1931}:
+a polygon of fewer than seven vortices is stable, one of more than seven is unstable, and
+the heptagon sits between them with a zero eigenvalue. That last case waited seventy years.
+Kurakin and Yudovich proved in 2002 that the heptagon is nonlinearly
+stable~\cite{kurakin2002}.
+
+Maxwell had won the same prize a generation earlier with his essay on Saturn's
+rings~\cite{maxwell1859}. His simplest model is a ring of $n$ equal satellites round the
+planet, and he found it stable provided the planet is heavy enough. Later work confirmed the
+claim for seven satellites or more and showed that it fails below: with six or fewer the
+ring is unstable however heavy the planet~\cite{moeckel1994,roberts2000,vanderbei2007}. For
+$n\ge7$ the planet must outweigh each satellite by a factor that grows like
+$n^3$~\cite{roberts2000,scheeres1991}.
+
+The two spectral criteria place opposite restrictions on the number of bodies. This paper
+formalizes their algebraic content in Lean~4~\cite{lean4} with Mathlib~\cite{mathlib}. The results themselves
+are classical and we claim no new theorem about vortices or satellites. What the
+formalization adds is of a different kind. Each statement is made for every $N$ at once,
+with all of its hypotheses written out. The special
+status of the heptagon becomes a theorem with two halves: no other polygon has a non-trivial
+zero mode, and at $N=7$ the zero mode comes with a Jordan block (Theorem~\ref{thm:hept}).
+And the ring at $n=7$ turns out to be a close call that crude estimates cannot reach, which
+is invisible in a table of eigenvalues but obvious the moment one has to prove the sign
+(Section~\ref{sec:ringproof}).
+
+The physical reductions must be distinguished from the formal algebra. The linear
+operator for the vortices is derived from the equations of motion on paper; Lean proves the
+exact algebraic identity on which the derivation rests and then works with the operator.
+For the satellites we formalize the Hessian of the reduced potential, while the theorem that
+turns its sign into a stability statement for the $(1+n)$-body problem is Moeckel's and is
+cited. The corresponding predictions are tested numerically against the full equations
+(Section~\ref{sec:validation}).
+
+We do not claim priority for formal verification of either result without a comprehensive
+review of existing proof-assistant libraries. The paper follows the pattern of our earlier ones on
+Stommel's box model, the tilted Lagrange triangle and Adler's
+equation~\cite{dunkleystommel,dunkleylagrange,dunkleyadler}: a statement the kernel can
+check, a proof, and a numerical test that owes nothing to the proof.
+
+\section{Statements}\label{sec:results}
+
+\subsection{Vortices}
+
+$N$ point vortices of equal circulation $\Gamma$ at positions $z_a\in\C$ move by
+\begin{equation}\label{eq:vortex}
+  \overline{\dot z_a}=\frac{\Gamma}{2\pi i}\sum_{b\ne a}\frac{1}{z_a-z_b}.
+\end{equation}
+Write $w=e^{2\pi i/N}$ and $\kappa=\Gamma/4\pi R^2$. Thomson's polygon is
+\begin{equation}\label{eq:polygon}
+  z_a(t)=R\,e^{i\Omega t}\,w^a,\qquad \Omega=(N-1)\kappa .
+\end{equation}
+
+\begin{theorem}[Thomson's polygon]\label{thm:polygon}
+For $N\ge2$, $R\ne0$ and every real $\Gamma$, the motion~\eqref{eq:polygon}
+solves~\eqref{eq:vortex}.
+\end{theorem}
+\leanline{\lean{polygon\_solves}}
+
+Perturb the polygon in the rotating frame, $z_a=R\,e^{i\Omega t}w^a(1+\eta_a)$. To first order
+in $\eta$,
+\begin{equation}\label{eq:lin}
+  \dot\eta_a=\kappa\Bigl(-i(N-1)\,\eta_a-2i\,\overline{(S^+\eta)_a}\Bigr),\qquad
+  (S^+\eta)_a=\sum_{m=1}^{N-1}\frac{\eta_a-w^m\eta_{a+m}}{(1-w^m)^2},
+\end{equation}
+with indices read modulo $N$. For the spectral interpretation assume $\Gamma\ne0$;
+if $\Gamma=0$, the physical vector field is zero, and the dimensionless rescaling does
+not describe a nontrivial motion. The conjugate makes~\eqref{eq:lin} real-linear only. The usual
+remedy is to carry $\zeta=\bar\eta$ as a second unknown beside $\xi=\eta$. With time
+measured in units of $1/\kappa$,
+\begin{equation}\label{eq:L}
+  \xi'=-i(N-1)\,\xi-2i\,S^-\zeta,\qquad \zeta'=i(N-1)\,\zeta+2i\,S^+\xi,
+\end{equation}
+where $S^-$ is $S^+$ with $w^{-1}$ in place of $w$. Call the right-hand side $L(\xi,\zeta)$.
+An eigenvalue of $L$ is a complex $\ell$ with $L(\xi,\zeta)=\ell\,(\xi,\zeta)$ for some
+$N$-periodic pair $(\xi,\zeta)\ne0$.
+
+\begin{theorem}[Spectrum]\label{thm:spectrum}
+Let $N\ge2$. A complex number $\ell$ is an eigenvalue of $L$ if and only if
+\begin{equation}\label{eq:g}
+  \ell^2=g(N,k):=k(N-k)\bigl(k(N-k)-2(N-1)\bigr)\quad\text{for some }k\in\{0,\dots,N-1\}.
+\end{equation}
+\end{theorem}
+\leanline{\lean{isEigenvalue\_iff}}
+
+In physical units the eigenvalues are $\kappa\ell$. The value $k=0$ gives $\ell=0$ twice
+over: one copy is the rotation of the whole polygon and the other the change to a polygon of
+slightly different radius.
+
+\begin{theorem}[Rule of seven for vortices]\label{thm:seven}
+Let $N\ge2$. Every eigenvalue of $L$ has zero real part if and only if $N\le7$. For $N\ge8$
+the positive number $\sigma=\sqrt{g(N,\lfloor N/2\rfloor)}$ is an eigenvalue.
+\end{theorem}
+\leanline{\lean{spectrallyStable\_iff}, \lean{exists\_growing}}
+
+The positive physical growth rates for the octagon and nonagon are
+$|\kappa|\sqrt{32}$ and $|\kappa|\sqrt{80}$, respectively. The condition behind the theorem is short. Since $k(N-k)$ is largest at
+$k=\lfloor N/2\rfloor$, all $g(N,k)$ are non-positive exactly when
+$\lfloor N^2/4\rfloor\le2(N-1)$, and at $N=7$ this reads $12\le12$.
+
+\begin{theorem}[The heptagon]\label{thm:hept}
+For $0<k<N$, $g(N,k)=0$ if and only if $N=7$ and $k\in\{3,4\}$. At $N=7$, with
+$e_3(a)=w^{3a}$,
+\[
+  L(e_3,e_3)=0,\qquad L\bigl(0,-\tfrac{i}{6}e_3\bigr)=(e_3,e_3).
+\]
+\end{theorem}
+\leanline{\lean{gmode\_eq\_zero\_iff}, \lean{heptagon\_jordan}}
+
+The second line is a Jordan chain of length two. It gives the linearized equations the
+solution $(\xi,\zeta)(t)=\bigl(t\,e_3,\,(t-\tfrac{i}{6})\,e_3\bigr)$, which grows in proportion
+to $t$. The heptagon therefore has a linearly growing perturbation despite its purely imaginary
+spectrum. Conjugate Fourier modes can be combined to give a real perturbation of the
+physical system. This linear result does not establish nonlinear instability. This is why
+$N=7$ needed the higher-order terms that Kurakin and Yudovich computed. We do not formalize
+their result.
+
+\subsection{Satellites}
+
+Take a planet of unit mass and $n$ satellites of mass $\varepsilon$ each. Moeckel showed
+that as $\varepsilon\to0$ the relative equilibria of this $(1+n)$-body problem are governed
+by Hall's reduced potential, a function of the angular positions $\theta_a$ of the satellites on the unit
+circle~\cite{moeckel1994,xu2013}:
+\begin{equation}\label{eq:V}
+  V(\theta)=\sum_{a<b}U(\theta_a-\theta_b),\qquad U(\theta)=\frac1r+\frac{r^2}{2},\quad
+  r=2\,\bigl|\sin\tfrac{\theta}{2}\bigr| .
+\end{equation}
+In the form relevant here, a family of relative equilibria converging to a non-degenerate
+critical point of $V$ modulo rotation is linearly stable for sufficiently small positive
+$\varepsilon$ exactly when the limiting point is a local minimum (see Xu's restatement
+of Moeckel's theorem~\cite[Theorem~2.1]{xu2013}). The
+regular polygon $\theta_a=2\pi a/n$ is stationary by symmetry. Its Hessian acts on a
+displacement $v$ by
+\begin{equation}\label{eq:H}
+  (Hv)_a=\sum_{m=1}^{n-1}U''\!\bigl(\tfrac{2\pi m}{n}\bigr)\,(v_a-v_{a+m}),\qquad
+  U''(\theta)=\frac{1+\cos^2(\theta/2)}{8\sin^3(\theta/2)}+\cos\theta\quad(0<\theta<2\pi).
+\end{equation}
+
+\begin{theorem}[Spectrum of the ring]\label{thm:ringspec}
+Let $n\ge2$. The eigenvalues of $H$ on $n$-periodic displacements are exactly
+\begin{equation}\label{eq:h}
+  h_\ell(n)=\sum_{m=1}^{n-1}\Bigl(1-\cos\frac{2\pi\ell m}{n}\Bigr)\,U''\!\Bigl(\frac{2\pi m}{n}\Bigr),
+  \qquad \ell=0,\dots,n-1,
+\end{equation}
+and $h_{n-\ell}(n)=h_\ell(n)$.
+\end{theorem}
+\leanline{\lean{ring\_eigen\_iff}, \lean{hring\_symm}}
+
+The mode $\ell=0$ is the rotation of the ring, with $h_0=0$.
+
+\begin{theorem}[Rule of seven for the ring]\label{thm:ring}
+Let $n\ge2$. Then $h_\ell(n)>0$ for every $1\le\ell\le n-1$ if and only if $n\ge7$. In detail:
+\begin{enumerate}
+  \item $h_\ell(n)>0$ whenever $2\le\ell\le n-2$;
+  \item for $n\ge3$,
+  \begin{equation}\label{eq:h1}
+    h_1(n)=\frac{s_n}{4}-\frac n2,\qquad
+    s_n=\sum_{k=1}^{n-1}\Bigl(\frac{2}{\sin(\pi k/n)}-\sin\frac{\pi k}{n}\Bigr);
+  \end{equation}
+  \item $h_1(n)\le0$ for $2\le n\le6$.
+\end{enumerate}
+\end{theorem}
+\leanline{\lean{ring\_iff}, \lean{hring\_pos}, \lean{hring\_one}, \lean{hring\_one\_nonpos}}
+
+Only one pair of modes ever fails, $\ell=1$ and its mirror $\ell=n-1$, in which the
+satellites bunch towards one side of the orbit. Table~\ref{tab:h1} lists the numbers. The
+entry for $n=7$ is some twenty times smaller in magnitude than its neighbours on either
+side.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+$h_1(n)$ & $-1.7500$ & $-0.7783$ & $-0.6893$ & $-0.5167$ & $-0.2783$ & $0.0142$ & $0.3529$ & $0.7318$\\
+\bottomrule
+\end{tabular}
+\caption{The eigenvalue of the bunching mode. Lean proves the signs and the
+formula~\eqref{eq:h1}; the decimals are from the validation scripts.}
+\label{tab:h1}
+\end{table}
+
+\section{The vortex proofs}\label{sec:vortexproof}
+
+\subsection{Three sums over roots of unity}
+
+Everything about the polygon reduces to three sums. For a primitive $N$-th root of unity
+$\zeta$,
+\begin{align}
+  \sum_{m=1}^{N-1}\frac{1}{1-\zeta^m}&=\frac{N-1}{2}, \label{eq:s1}\\
+  \sum_{m=1}^{N-1}\frac{\zeta^{mi}}{1-\zeta^m}&=i-\frac{N+1}{2}\qquad(1\le i\le N), \label{eq:s2}\\
+  \sum_{m=1}^{N-1}\frac{1-\zeta^{mj}}{(1-\zeta^m)^2}&=\frac{(N-1)-(j-1)(N-j+1)}{2}\qquad(1\le j\le N+1).
+  \label{eq:s3}
+\end{align}
+The first follows from pairing $m$ with $N-m$, since
+$1/(1-\zeta^m)+1/(1-\zeta^{-m})=1$. The second is an induction on $i$: raising $i$ by one
+subtracts $\sum_m\zeta^{mi}=-1$. The third is an induction on $j$ in which each step
+adds~\eqref{eq:s2}. In~\eqref{eq:s2} the letter $i$ is an index, not the imaginary unit.
+
+\subsection{From the sums to the theorems}
+
+For Theorem~\ref{thm:polygon}, factor $z_a$ out of the sum in~\eqref{eq:vortex}. What remains
+is~\eqref{eq:s1}, and the velocity comes out as $i\Omega z_a$.
+
+For the linearization, put $\delta_m=\eta_a-w^m\eta_{a+m}$, so that
+$z_a-z_{a+m}=R\,e^{i\Omega t}w^a(1-w^m+\delta_m)$. Lean proves the exact identity
+\begin{equation}\label{eq:split}
+  \sum_{m=1}^{N-1}\frac{1}{1-w^m+\delta_m}=\frac{N-1}{2}-\sum_{m=1}^{N-1}\frac{\delta_m}{(1-w^m)^2}
+  +\sum_{m=1}^{N-1}\frac{\delta_m^2}{(1-w^m)^2(1-w^m+\delta_m)}
+\end{equation}
+whenever no denominator vanishes (\lean{field\_split}). The middle term is $-(S^+\eta)_a$ and the last is quadratic in $\eta$.
+For fixed $N\ge2$ put $b=\min_{1\le m<N}|1-w^m|>0$ and $e=\max_a|\eta_a|$.
+If $e\le b/4$, then $|\delta_m|\le2e$ and $|1-w^m+\delta_m|\ge b/2$. The final sum
+has modulus at most $8(N-1)e^2/b^3$. This bound gives a remainder of order $e^2$ in
+the sup norm and justifies the Fr\'echet linearization on the finite-dimensional real
+space. The remainder estimate is analytical, not formalized in Lean. Substituting into~\eqref{eq:vortex}, cancelling the
+rotation against the first term and discarding the last gives~\eqref{eq:lin}. That
+substitution is the step done on paper.
+
+The operators $S^\pm$ commute with the shift $a\mapsto a+1$, so they act on each Fourier
+mode $e_k(a)=w^{ka}$ by a scalar. By~\eqref{eq:s3} with $j=k+1$ the scalar is the same for
+both,
+\[
+  c_k=\frac{(N-1)-k(N-k)}{2},
+\]
+and $L$ maps the plane spanned by $(e_k,0)$ and $(0,e_k)$ to itself by the matrix
+\[
+  \begin{pmatrix}-i(N-1)&-2i\,c_k\\ 2i\,c_k&i(N-1)\end{pmatrix},
+\]
+whose trace is zero and whose determinant is $(N-1)^2-4c_k^2=-g(N,k)$. Hence
+$\ell^2=g(N,k)$ on that plane (\lean{Lop\_mode}). For the converse, that $L$ has no other
+eigenvalues, take the $k$-th Fourier coefficient of an eigenvector equation. A periodic
+sequence whose coefficients all vanish is zero (\lean{eq\_zero\_of\_coef}), so some
+coefficient pair is a non-zero eigenvector of one of the matrices above.
+
+Theorem~\ref{thm:seven} is then arithmetic on integers. For $N\le7$ the inequality
+$g(N,k)\le0$ is a finite check, which Lean discharges by \lean{decide}. For $N\ge8$ write
+$q=\lfloor N/2\rfloor$; then $q(N-q)\ge(N^2-1)/4>2(N-1)$. Theorem~\ref{thm:hept} asks when
+$k(N-k)=2(N-1)$ for some $0<k<N$. Setting $j=N-k$ turns this into $(k-2)(j-2)=2$, so
+$\{k,j\}=\{3,4\}$ and $N=7$.
+
+\section{The ring proofs}\label{sec:ringproof}
+
+The Hessian~\eqref{eq:H} is again a shift-invariant operator, so Theorem~\ref{thm:ringspec}
+follows by the Fourier argument of the last section. Its symbol on the mode $\ell$ is
+$\sum_m U''(2\pi m/n)(1-w^{\ell m})$. The imaginary part cancels because
+$U''(2\pi-\theta)=U''(\theta)$, and the real part is~\eqref{eq:h}.
+
+Split $U''$ into its two terms and write $h_\ell=A_\ell+B_\ell$ with
+\[
+  A_\ell=\sum_{m=1}^{n-1}\Bigl(1-\cos\frac{2\pi\ell m}{n}\Bigr)\frac{1+\cos^2(\pi m/n)}{8\sin^3(\pi m/n)},
+  \qquad
+  B_\ell=\sum_{m=1}^{n-1}\Bigl(1-\cos\frac{2\pi\ell m}{n}\Bigr)\cos\frac{2\pi m}{n}.
+\]
+Every term of $A_\ell$ is non-negative. The second sum is elementary:
+$\sum_m\cos(2\pi jm/n)=-1$ unless $n$ divides $j$, and the product formula for cosines gives
+$B_\ell=0$ when $2\le\ell\le n-2$ and $B_1=-n/2$. So the middle modes are positive with nothing
+to estimate, which is part~(1) of Theorem~\ref{thm:ring}. For $\ell=1$ the half-angle
+identity $1-\cos(2\pi m/n)=2\sin^2(\pi m/n)$ collapses $A_1$ to $s_n/4$, which is part~(2).
+
+Everything now hangs on the sign of $s_n-2n$. Using
+$\sum_{k=1}^{n-1}\sin(\pi k/n)=\cot(\pi/2n)$ (\lean{sum\_sin}),
+\[
+  s_n=2\sum_{k=1}^{n-1}\frac{1}{\sin(\pi k/n)}-\cot\frac{\pi}{2n}.
+\]
+
+\paragraph{Eight or more.}
+Bound the cosecant below by $n/\pi k$ for the two terms at each end of the sum and by $1$
+for the $n-5$ in the middle, and bound the cotangent above by $2n/\pi$. Then
+\[
+  s_n\ge2\Bigl(\frac{3n}{\pi}+n-5\Bigr)-\frac{2n}{\pi}=2n+\frac{4n}{\pi}-10,
+\]
+which exceeds $2n$ as soon as $n>5\pi/2\approx7.85$ (\lean{sring\_gt}).
+
+\paragraph{Seven.}
+The estimate just misses $n=7$, and no cheap refinement closes the gap: the true value is
+$s_7=14.0568$ against the target $14$. The Lean proof computes instead. From
+$\cos(4\pi/7)=-\cos(3\pi/7)$ the number $c=\cos(\pi/7)$ satisfies $8c^3-4c^2-4c+1=0$, and the
+sign of this cubic at two rationals gives $0.9009<c<0.901$
+(\lean{cos\_pi\_div\_seven\_bounds}). The six sines in $s_7$ are polynomials in $c$ and
+$\sin(\pi/7)$, and the bracket carries through to $s_7>14$ (\lean{sring\_seven}). The
+rational lower bound that the proof reaches is $14.0483$.
+
+\paragraph{Six or fewer.}
+The summand $2/s-s$ decreases in $s$, so lower bounds on the sines give upper bounds on
+$s_n$. For $n=3$, $4$ and $6$ the sines are $\tfrac12$, $\tfrac{\sqrt2}{2}$, $\tfrac{\sqrt3}{2}$
+or $1$; for $n=5$ the estimate $\sin x>x-x^3/6$ with two decimals of $\pi$ is enough. In each
+case $s_n\le2n$, with $s_n-2n=-3.113,\,-2.757,\,-2.067,\,-1.113$. The case $n=2$ is the single term
+$h_1(2)=2U''(\pi)=-\tfrac74$.
+
+\section{The formalization}\label{sec:formal}
+
+The development is in the namespace \lean{Seven}. Perturbations are functions
+$\mathbb{N}\to\C$ with a periodicity hypothesis, which keeps the index arithmetic in
+$\mathbb{N}$ and avoids quotient types. The two shift-invariant operators in the paper are
+instances of one definition:
+
+\begin{lstlisting}
+def Periodic (N : ℕ) (ξ : ℕ → ℂ) : Prop := ∀ a, ξ (a + N) = ξ a
+
+noncomputable def cyc (N : ℕ) (α β : ℕ → ℂ) (ξ : ℕ → ℂ) (a : ℕ) : ℂ :=
+  ∑ m ∈ Ico 1 N, (α m * ξ a - β m * ξ (a + m))
+
+def gmode (N k : ℕ) : ℤ :=
+  ((k : ℤ) * ((N : ℤ) - k)) * ((k : ℤ) * ((N : ℤ) - k) - 2 * ((N : ℤ) - 1))
+\end{lstlisting}
+
+\noindent The spectrum is stated against the integer \lean{gmode}, so that the finite checks
+of Theorem~\ref{thm:seven} are decidable. The statements a reader will most want to compare
+with the text are these.
+
+\begin{lstlisting}
+theorem isEigenvalue_iff (hN : 2 ≤ N) (ℓ : ℂ) :
+    IsEigenvalue N ℓ ↔ ∃ k < N, ℓ ^ 2 = (gmode N k : ℂ)
+
+theorem spectrallyStable_iff (hN : 2 ≤ N) : SpectrallyStable N ↔ N ≤ 7
+
+theorem gmode_eq_zero_iff {k : ℕ} (hk0 : 0 < k) (hk : k < N) :
+    gmode N k = 0 ↔ N = 7 ∧ (k = 3 ∨ k = 4)
+
+theorem ring_iff (hn : 2 ≤ n) : (∀ ℓ, 1 ≤ ℓ → ℓ < n → 0 < hring n ℓ) ↔ 7 ≤ n
+\end{lstlisting}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+File & Content & Lines & Theorems\\
+\midrule
+\lean{Roots} & the sums \eqref{eq:s1}--\eqref{eq:s3}, cosine sums & 213 & 18\\
+\lean{Polygon} & Theorems~\ref{thm:polygon} and~\ref{thm:spectrum}, identity~\eqref{eq:split} & 461 & 15\\
+\lean{Rule} & Theorems~\ref{thm:seven} and~\ref{thm:hept} & 177 & 8\\
+\lean{Ring} & Theorems~\ref{thm:ringspec} and~\ref{thm:ring} & 737 & 37\\
+\midrule
+Total, with the 24-line root file & 19 definitions & 1{,}612 & 78\\
+\bottomrule
+\end{tabular}
+\caption{Source files (namespace \lean{Seven}). Line counts include documentation.}
+\label{tab:files}
+\end{table}
+
+\paragraph{Trusted base.}
+No \lean{sorry}, \lean{admit}, \lean{native\_decide} or added axiom occurs.
+\lean{Audit.lean} prints the axioms behind all 78 theorems and fails to compile if any list
+changes. Seventy-six depend on \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}; the two integer checks proved by \lean{decide} depend on \lean{propext}
+alone. The build is free of warnings under Mathlib's standard linters.
+
+\paragraph{What Lean does not cover.}
+The list is longer than in our earlier papers. The step from~\eqref{eq:vortex}
+to~\eqref{eq:lin} is on paper, with~\eqref{eq:split} as its formal core. The closed form
+of $U''$ in~\eqref{eq:H} enters Lean as a definition; that it is the second derivative of
+$U$ is checked by computer algebra only. Moeckel's theorem is cited. So are the nonlinear
+stability of the heptagon and the mass threshold of Roberts for finite $\varepsilon$.
+
+\section{Validation}\label{sec:validation}
+
+\paragraph{Formal checks.}
+The original development reports successful builds with Lean 4.37.0-rc2 and the matching
+Mathlib release, including checks using \lean{leanchecker}. An independent fresh kernel
+build was not available during this editorial review.
+
+\paragraph{Symbolic checks.}
+A SymPy and mpmath script rederives 24 facts without reference to Lean. Among them: the
+sums~\eqref{eq:s1}--\eqref{eq:s3} for $N=2,\dots,24$ to 37 digits; the list of zeros of
+$g$; the Jordan chain of Theorem~\ref{thm:hept}; the derivative $U''$; formula~\eqref{eq:h1}
+for $n$ up to 60; $s_n>2n$ for $7\le n\le400$; and the two rational bounds used at $n=7$
+and $n\ge8$.
+
+\paragraph{Vortices, from the equations of motion.}
+A second script (seed 1883, units $\Gamma=2\pi$, $R=1$) works from~\eqref{eq:vortex}
+directly. For $N=2,\dots,14$ the polygon is stationary in the rotating frame to
+$1.6\times10^{-14}$, the eigenvalues of a finite-difference Jacobian match $\kappa^2g(N,k)$ to
+a relative $1.9\times10^{-10}$, and the operator~\eqref{eq:lin} matches the Jacobian on random
+perturbations to $1.4\times10^{-10}$. This test checks predictions of the analytical step that is not formalized; finite
+samples cannot establish the general derivative theorem.
+Nonlinear runs with DOP853 from a perturbation of $10^{-8}$ to time 200 stay within
+$5.1\times10^{-8}$ for the hexagon and reach $2.9\times10^{-6}$ for the heptagon. The latter is
+the slow, algebraic drift that the Jordan block of Theorem~\ref{thm:hept} predicts, whose
+amplification over the run is of order $6\kappa t=600$. From a
+perturbation of $10^{-12}$ the octagon and nonagon grow at fitted rates $2.811$ and $4.454$,
+against $\kappa\sqrt{32}=2.828$ and $\kappa\sqrt{80}=4.472$ (Figure~\ref{fig:vortex}).
+
+\paragraph{Satellites, from Newton's equations.}
+The Hessian of~\eqref{eq:V} by finite differences has the eigenvalues~\eqref{eq:h} to
+$1.2\times10^{-7}$ for $n=3,\dots,10$. To test what Moeckel's theorem supplies, we linearize
+the planar $(1+n)$-body problem itself about the ring in a rotating frame, at
+$\varepsilon=10^{-8}$ and 30 digits. For $n=3,\dots,6$ the largest real part of an eigenvalue
+agrees with $\sqrt{3\varepsilon\,|h_1(n)|}$ to better than one part in a thousand. For
+$n=7,\dots,10$ no real part exceeds $2\times10^{-15}$ and the softest oscillation has
+$|\lambda|^2/3\varepsilon$ within about one part in a thousand of $h_1(n)$
+(Figure~\ref{fig:ring}). These tests support the leading-order small-mass relation
+$\lambda^2=-3\varepsilon h_\ell+o(\varepsilon)$ for the corresponding slow modes; they do
+not prove Moeckel's theorem or an exact identity at finite mass.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_vortex.pdf}
+\caption{Largest growth rate of a perturbed vortex polygon: Theorem~\ref{thm:spectrum}
+(line) and a finite-difference Jacobian of~\eqref{eq:vortex} (points), in dimensionless
+units. Source: Adrian Dunkley, this study.}
+\label{fig:vortex}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_ring.pdf}
+\caption{The bunching mode of the ring: $h_1(n)$ from~\eqref{eq:h1} (line) and the value
+recovered from the spectrum of the linearized $(1+n)$-body problem (points).
+Source: Adrian Dunkley, this study.}
+\label{fig:ring}
+\end{figure}
+
+\subsection{Alternating masses}\label{sec:alt}
+
+Xu~\cite{xu2013} studied rings with an even number $n$ of satellites in which two masses
+alternate. He showed the ring linearly stable when $n\ge14$ and, for $n=8$, $10$ and $12$,
+when the ratio of the two masses lies in an open interval. We recomputed this with
+the mass-weighted Hessian $M^{-1/2}HM^{-1/2}$ at 30 digits. The ring is stable for ratios
+between $r^*$ and $1/r^*$ with
+\[
+  r^*=0.39601\ (n=8),\qquad 0.16709\ (n=10),\qquad 0.06196\ (n=12),
+\]
+it is never stable for $n=4$ or $6$, and it is stable for every ratio tried down to
+$10^{-12}$ when $n=14,16,18,20$. Xu's Theorem~4.5 gives the lower endpoints $0.39601454048825$,
+$0.16709497914366$ and $0.061964963348688$ for $n=8,10,12$, respectively.
+The stored numerical outputs agree with these published endpoints to within $5\times10^{-15}$
+in absolute difference. This reproduces Xu's classification numerically; it is not a new
+proof of that classification.
+
+The pattern has a simple reading, shown in Figure~\ref{fig:alt}. As the ratio tends to zero
+the smallest non-trivial eigenvalue tends to $h_1(n/2)$, the bunching eigenvalue of the
+heavy satellites alone: $-0.689$, $-0.517$, $-0.278$ for $n=8,10,12$ and $+0.0142$ for
+$n=14$, which are the entries of Table~\ref{tab:h1} for $4$, $5$, $6$ and $7$. At $n=14$ the
+computed limit agrees with $h_1(7)$ to $6\times10^{-12}$. A ring of alternating masses must
+survive the loss of its lighter half, and the heavier half is a ring of $n/2$. On this
+reading the threshold $n\ge14$ is the rule of seven once more. This is a numerical
+observation with a heuristic behind it. We have not proved that the limit is $h_1(n/2)$ for
+all even $n$, and the light satellites could in principle fail first for some $n$ we did not
+try.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_alternating.pdf}
+\caption{Numerical reduced-Hessian spectrum for alternating satellite masses. Positive
+values indicate the small-mass stability criterion for the tested configuration. The
+plotted limits suggest a connection to $h_1(n/2)$. Source: Adrian Dunkley, this study.}
+\label{fig:alt}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+The two thresholds arise from different spectral inequalities. Both problems are shift-invariant, both reduce to sums over roots of unity, and
+in both the verdict rests on a single Fourier mode. There the resemblance stops. For the
+vortices the condition is $\lfloor N^2/4\rfloor\le2(N-1)$, a comparison of a quadratic with a
+linear function in which $N=7$ is a case of exact equality. For the ring it is
+$s_n>2n$, where $s_n$ grows like $(4n/\pi)\ln n$, and $n=7$ clears the bar by less than half
+of one per cent. The vortex threshold is an exact degeneracy, whereas the satellite Hessian has a small
+positive margin at seven. The analysis does not establish a common cause.
+
+Theorems~\ref{thm:seven} and~\ref{thm:ring} concern, respectively, the dimensionless
+spectrum and positivity of the reduced Hessian. For Hamiltonian systems, imaginary eigenvalues
+do not by themselves give nonlinear stability, and the nonlinear stability conclusions for vortex polygons and satellite rings lie outside this development. The ring result is also a statement about the limit of small satellite masses.
+At finite mass there is a threshold of order $n^3$ which we neither formalize nor test.
+
+A future formalization could connect~\eqref{eq:lin} to the Fr\'echet derivative
+of~\eqref{eq:vortex} using the analytical remainder bound in Section~\ref{sec:vortexproof}
+and a real-linear formulation of conjugation. Moeckel's theorem is a larger project, because it rests on
+a perturbation analysis of the full $(1+n)$-body linearization. The observation of
+Section~\ref{sec:alt} could be stated as a conjecture about a block matrix and may be
+provable by the same Fourier method with two interleaved sublattices.
+
+\section*{Use of AI}
+
+Claude (Anthropic; model identified in the original research notes as Claude Fable 5.2)
+was used to generate the Lean definitions, theorem statements and proofs, write the validation
+scripts and draft the manuscript. ChatGPT assisted with literature verification, editorial
+revision and supplementary mathematical checks. The author is responsible for the final
+claims, code and interpretation.
+
+\section*{Code availability}
+
+The Lean sources, axiom audit, validation scripts, recorded outputs and manuscript source
+are included in the accompanying Apache~2.0 research package. The intended repository is
+\begin{center}
+\url{https://github.com/adriandunkley/Rule-of-Seven-Lean}
+\end{center}
+The toolchain and Mathlib revision are pinned. The package includes a continuous-integration
+workflow configured to rebuild the proofs and rerun the validation. Repository availability
+and a fresh CI result must be confirmed before release.
+
+\section*{Acknowledgements}
+
+This work depends on Lean~4 and Mathlib, in particular on Mathlib's primitive roots of unity
+and its trigonometric library, and on NumPy, SciPy, SymPy, mpmath and Matplotlib for the
+validation.
+
+\begin{thebibliography}{99}
+
+\bibitem{mayer1878}
+A.~M. Mayer, Floating magnets, \emph{Nature} \textbf{17} (1878), 487--488.
+
+\bibitem{kelvin1878}
+W.~Thomson, Floating magnets, \emph{Nature} \textbf{18} (1878), 13--14.
+
+\bibitem{thomson1883}
+J.~J. Thomson, \emph{A Treatise on the Motion of Vortex Rings}, Macmillan, London, 1883.
+
+\bibitem{havelock1931}
+T.~H. Havelock, The stability of motion of rectilinear vortices in ring formation,
+\emph{Philosophical Magazine} (7) \textbf{11} (1931), no.~70, 617--633.
+
+\bibitem{kurakin2002}
+L.~G. Kurakin and V.~I. Yudovich, The stability of stationary rotation of a regular vortex
+polygon, \emph{Chaos} \textbf{12} (2002), 574--595.
+
+\bibitem{maxwell1859}
+J.~C. Maxwell, \emph{On the Stability of the Motion of Saturn's Rings}, Macmillan, Cambridge,
+1859.
+
+\bibitem{moeckel1994}
+R.~Moeckel, Linear stability of relative equilibria with a dominant mass, \emph{Journal of
+Dynamics and Differential Equations} \textbf{6} (1994), 37--51.
+
+\bibitem{roberts2000}
+G.~E. Roberts, Linear stability in the $1+n$-gon relative equilibrium, in J.~Delgado et al.
+(eds), \emph{Hamiltonian Systems and Celestial Mechanics}, World Scientific, Singapore, 2000,
+pp.~303--330.
+
+\bibitem{vanderbei2007}
+R.~J. Vanderbei and E.~Kolemen, Linear stability of ring systems, \emph{Astronomical Journal}
+\textbf{133} (2007), 656--664.
+
+\bibitem{scheeres1991}
+D.~J. Scheeres and N.~X. Vinh, Linear stability of a self-gravitating ring, \emph{Celestial
+Mechanics and Dynamical Astronomy} \textbf{51} (1991), 83--103.
+
+\bibitem{xu2013}
+X.~Xu, Linear stability of the $n$-gon relative equilibria of the $(1+n)$-body problem,
+\emph{Qualitative Theory of Dynamical Systems} \textbf{12} (2013), 255--271.
+\href{https://doi.org/10.1007/s12346-012-0089-6}{doi:10.1007/s12346-012-0089-6}.
+\href{https://arxiv.org/abs/1505.05246}{arXiv:1505.05246}.
+
+\bibitem{dunkleystommel}
+A.~Dunkley, Exact collapse times and the safe-overshoot window of Stommel's box model,
+proved in Lean~4, preprint, 2026.
+
+\bibitem{dunkleylagrange}
+A.~Dunkley, Spectral stability of the tilted Lagrange triangle in four dimensions: an exact region and partial formal verification, preprint, 2026.
+
+\bibitem{dunkleyadler}
+A.~Dunkley, Adler's locking theorem in Lean~4: the phase-slip period, the beat law and the
+Josephson voltage, machine-checked, preprint, 2026.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in
+\emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science 12699, Springer, 2021,
+pp.~625--635.
+
+\bibitem{mathlib}
+The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020,
+pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

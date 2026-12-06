@@ -1,0 +1,15 @@
+PASS polygon is a relative equilibrium, N = 2..14 {'residual': np.float64(1.5525666180605434e-14)}
+PASS spectrum of the Jacobian equals kappa^2 g(N,k), N = 2..14 {'rel_error': np.float64(1.9303509901646977e-10)}
+PASS linearization equals -i(N-1) eta - 2i conj(S+ eta) {'rel_error': np.float64(1.3763632823951806e-10)}
+PASS N = 6: perturbation of 1e-8 stays small for t <= 200 {'max_dev': np.float64(5.062294683444435e-08)}
+PASS N = 7: perturbation of 1e-8 stays small for t <= 200 {'max_dev': np.float64(2.8916745917761943e-06)}
+PASS N = 8: measured growth rate equals kappa sqrt(g(8,4)) {'measured': np.float64(2.8105888564883217), 'predicted': np.float64(2.8284271247461903)}
+PASS N = 9: measured growth rate equals kappa sqrt(g(9,4)) {'measured': np.float64(4.453584437261788), 'predicted': np.float64(4.47213595499958)}
+PASS finite-difference Hessian of V has eigenvalues hring n l, n = 3..10 {'rel_error': np.float64(1.2435588062436945e-07)}
+PASS (1+n)-body spectrum: unstable at rate sqrt(3 eps |h1|) for n <= 6, stable for n >= 7 (eps = 1e-8) {'rows': [(3, -0.778312, -0.778312, 0.00015280498742380983), (4, -0.68934, -0.68934, 0.00014380609835338627), (5, -0.516657, -0.516657, 0.00012449783146617184), (6, -0.278312, -0.278312, 9.137484904525925e-05), (7, 0.014208, 0.014193, 1.0569116898199107e-15), (8, 0.352897, 0.352835, 1.3494073092276277e-15), (9, 0.731835, 0.731767, 2.7924331843347397e-16), (10, 1.146462, 1.146409, 8.347999528308366e-16)]}
+PASS alternating masses: stable interval (r*, 1/r*) for n = 8, 10, 12 {'r_star': {8: 0.3960145404882541, 10: 0.16709497914366325, 12: 0.06196496334868809}}
+PASS alternating masses: stable for every ratio tested when n = 14, 16, 18, 20 {}
+PASS alternating masses: never stable for n = 4, 6 {}
+PASS alternating masses: the n = 14 limit of small ratio equals hring 7 1 {'limit': 0.014208175047218578, 'hring_7_1': 0.014208175041267243}
+
+ALL CHECKS PASSED

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "seven-lean: the rule of seven in Lean 4, for Thomson's vortex polygon and Maxwell's ring of satellites"
+type: software
+authors:
+  - family-names: Dunkley
+    given-names: Adrian
+    orcid: "https://orcid.org/0009-0007-6108-8068"
+    affiliation: "Climate Studies Group Mona, Department of Physics, The University of the West Indies, Mona, Jamaica"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-05"
+repository-code: "https://github.com/adriandunkley/Rule-of-Seven-Lean"
+keywords:
+  - point vortices
+  - Thomson polygon
+  - Saturn's rings
+  - relative equilibria
+  - linear stability
+  - Lean 4
+  - Mathlib
+  - formal verification

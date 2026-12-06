@@ -1,0 +1,7 @@
+{
+  "seed": 61206,
+  "remainder_cases": 348,
+  "max_observed_to_bound_ratio": 0.4588174623436832,
+  "max_split_absolute_error": 5.8125238456645184e-15,
+  "passed": true
+}
